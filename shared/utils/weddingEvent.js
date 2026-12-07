@@ -34,6 +34,9 @@ export const WEDDING_EVENTS = {
     end: "20261219T140000Z",
     // Opens the Google Maps app on phones, the website on desktop.
     mapUrl: "https://maps.app.goo.gl/3crTcagyMq4ckK9F8",
+    // Venue pin (from mapUrl) for the map shown on the page, which loads in
+    // any browser, chat apps' built-in ones included.
+    coords: "11.0141656,104.6786959",
     title: TITLE,
     details: DETAILS,
     linkLabel: LINK_LABEL,
@@ -46,6 +49,7 @@ export const WEDDING_EVENTS = {
     start: "20261212T100000Z",
     end: "20261212T140000Z",
     mapUrl: "https://maps.app.goo.gl/R4Sn3UWDtNrzR1Bd9",
+    coords: "11.436830,105.503482",
     title: TITLE,
     details: DETAILS,
     linkLabel: LINK_LABEL,

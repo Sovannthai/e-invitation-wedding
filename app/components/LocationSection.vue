@@ -1,5 +1,5 @@
 <script setup>
-const { t } = useLang();
+const { t, locale } = useLang();
 
 /* Opens the Google Maps app on phones, the website on desktop. Each
    celebration's link is in shared/utils/weddingEvent.js. */
@@ -11,6 +11,22 @@ const addressParts = computed(() =>
   t("location.address")
     .split(/(?<=,)\s+|\s+(?=ឃុំ|ស្រុក|ខេត្ត)/)
 );
+
+/* A map on the page itself: chat apps' built-in browsers (Messenger,
+   Telegram…) on Android often can't hand the Maps link over to the Maps
+   app and show a blank page, but this loads everywhere. */
+const embedUrl = computed(
+  () =>
+    `https://maps.google.com/maps?q=${event.value.coords}&z=15&hl=${locale.value}&output=embed`
+);
+
+/* New tab on desktop only: some in-app browsers on phones ignore
+   target="_blank" links, so the button did nothing there. Phones get a
+   plain link, also before the page has finished loading. */
+const newTab = ref(false);
+onMounted(() => {
+  newTab.value = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+});
 </script>
 
 <template>
@@ -26,12 +42,22 @@ const addressParts = computed(() =>
         <span v-for="(part, i) in addressParts" :key="i">{{ part }}</span>
       </address>
 
+      <div class="location-map">
+        <iframe
+          :src="embedUrl"
+          :title="t('location.title')"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+        />
+      </div>
+
       <p class="location-hint">{{ t("location.hint") }}</p>
 
       <a
         class="location-btn"
         :href="event.mapUrl"
-        target="_blank"
+        :target="newTab ? '_blank' : undefined"
         rel="noopener"
       >
         <v-icon>mdi-google-maps</v-icon>{{ t("location.open") }}
@@ -96,6 +122,22 @@ const addressParts = computed(() =>
   display: inline-block;
   white-space: nowrap;
   margin: 0 0.2em;
+}
+
+.location-map {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--surface-edge);
+  background: #eef0e8;
+  box-shadow: 0 6px 16px rgba(80, 90, 70, 0.1);
+}
+.location-map iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
 }
 
 .location-hint {
